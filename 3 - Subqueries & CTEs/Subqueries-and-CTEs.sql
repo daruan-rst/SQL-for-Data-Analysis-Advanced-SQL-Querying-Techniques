@@ -33,9 +33,38 @@ LEFT JOIN (SELECT hs.country, AVG(hs.happiness_score) as avg_hs_by_country
 			GROUP BY hs.country ) AS country_hs
 ON country_hs.country = hs.country
 WHERE hs.country = 'United States';
+
             
 -- 3. Multiple subqueries
 
+-- return happiness scores for 2015 - 2024
+SELECT DISTINCT year FROM happiness_scores hs;
+SELECT * FROM happiness_scores_current hsc; -- -> this one only has data for 2024
+
+SELECT year, hs.country, hs.happiness_score FROM happiness_scores hs
+UNION ALL
+SELECT 2024, hsc.country, hsc.ladder_score FROM happiness_scores_current hsc;
+
+/* Return a country's happiness score for the year as well as
+the average happiness score for the country across years */
+
+SELECT * FROM 
+	(SELECT	hs.year, hs.country, hs.happiness_score,
+			country_hs.avg_hs_by_country
+	FROM	(SELECT year, country, happiness_score FROM happiness_scores
+			UNION ALL
+			SELECT 2024, country, 	ladder_score FROM happiness_scores_current) hs 
+			LEFT JOIN
+			(SELECT	 country, AVG(happiness_score) AS avg_hs_by_country
+			 FROM	 happiness_scores
+			 GROUP BY country) AS country_hs
+			ON hs.country = country_hs.country) AS hs_country_hs
+WHERE happiness_score > avg_hs_by_country + 1;
+
+/* Return years where the happiness score is a whole point
+greater than the country's average happiness score */
+	
+	
 
 
 -- 4. Subqueries in the WHERE and HAVING clauses
