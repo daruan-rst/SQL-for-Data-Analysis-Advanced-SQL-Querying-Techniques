@@ -28,3 +28,24 @@ from
 (select p.factory, COUNT(p.product_name) as num_products from products p group by p.factory) as p1 -- query from previous answer
 inner join (SELECT * FROM products) as p2
 on p1.factory  = p2.factory;
+
+-- SOLUTION FROM THE INSTRUCTOR
+-- All products and their total number of products
+select factory, COUNT(product_id) as num_products 
+from products 
+group by factory;
+
+-- Final Query by subqueries
+select fp.factory, fp.product_name, fn.num_products FROM
+
+(select factory, product_name 
+from products) fp	
+
+left join
+
+(select factory, COUNT(product_id) as num_products 
+from products 
+group by factory) fn
+
+on fp.factory = fn.factory
+order by fp.factory, fp.product_name;
